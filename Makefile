@@ -1,14 +1,15 @@
 CC = clang
 ARCH_FLAGS = -mcpu=cortex-m0plus -mthumb
 CFLAGS = --target=arm-none-eabi $(ARCH_FLAGS) -Wall -ffreestanding -nostdlib \
-         -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables
+         -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables \
+         -Ihw/cmsis -Ihw/samd21 -D__SAMD21G18A__
 
 LDFLAGS = -T samd21.ld -nostdlib -Wl,--section-start=.text=0x00002000 -fuse-ld=lld
 
 # Get libgcc path from arm-none-eabi-gcc
 LIBGCC_PATH = $(shell arm-none-eabi-gcc -mcpu=cortex-m0plus -mthumb -print-libgcc-file-name)
 
-C_SOURCES = startup_samd21.c set_led.c runtime.c
+C_SOURCES = startup_samd21.c hal.c runtime.c
 MLIR_SOURCES = main.mlir
 OBJECTS = $(C_SOURCES:.c=.o) $(MLIR_SOURCES:.mlir=.o)
 

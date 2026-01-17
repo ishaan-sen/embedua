@@ -1,0 +1,6 @@
+--target=arm-none-eabi
+-mcpu=cortex-m0plus
+-mthumb
+-Ihw/cmsis
+-Ihw/samd21
+-D__SAMD21G18A__
