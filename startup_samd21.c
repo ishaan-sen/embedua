@@ -28,10 +28,10 @@ void Reset_Handler(void) {
     *dst = 0;
 
   // while (1) {
-    main();
-    // _set_led(2);
-    // delay_seconds(1.0f);
-    // _set_led(3);
-    // delay_seconds(1.0f);
+  main();
+  // _set_led(2);
+  // delay_seconds(1.0f);
+  // _set_led(3);
+  // delay_seconds(1.0f);
   // }
 }
