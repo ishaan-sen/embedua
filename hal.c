@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "hal.h"
+
 #define LED_PIN D13
 
 void _idle_cycle(volatile int64_t n_cycles) {
@@ -13,7 +15,7 @@ void _idle_cycle(volatile int64_t n_cycles) {
 
 void delay(double s) { _idle_cycle((int64_t)(s * 50000.0)); }
 
-void _set_led(int8_t state) {
+void set_led(int8_t state) {
   PORT->Group[0].DIRSET.reg = (1 << LED_PIN);
 
   if (state % 2) {
@@ -58,13 +60,16 @@ void servo_set(uint16_t pulse_len_us) {
   TCC0->CC[2].reg = pulse_len_us;
 }
 
-void generate_pwm(double theta) {
-  double pulse_width = theta;
-  double pulse_gap = 0.02 - pulse_width;
-  for (int i = 0; i < 10; i++) {
-    _set_led(1);
-    delay(pulse_width);
-    _set_led(0);
-    delay(pulse_width);
+void digital_write(uint8_t pin, uint8_t value) {
+  PORT->Group[0].PINCFG[pin].bit.DRVSTR = 1;
+  // Set pin as output
+  PORT->Group[0].DIRSET.reg = (1 << pin);
+  
+  // Set pin high or low
+  if (value) {
+    PORT->Group[0].OUTSET.reg = (1 << pin);
+  } else {
+    PORT->Group[0].OUTCLR.reg = (1 << pin);
   }
 }
+

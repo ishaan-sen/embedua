@@ -4,3 +4,4 @@
 -Ihw/cmsis
 -Ihw/samd21
 -D__SAMD21G18A__
+-Wno-main-return-type
