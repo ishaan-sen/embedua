@@ -9,7 +9,7 @@ LDFLAGS = -T samd21.ld -nostdlib -Wl,--section-start=.text=0x00002000 -fuse-ld=l
 # Get libgcc path from arm-none-eabi-gcc
 LIBGCC_PATH = $(shell arm-none-eabi-gcc -mcpu=cortex-m0plus -mthumb -print-libgcc-file-name)
 
-C_SOURCES = startup_samd21.c hal.c runtime.c main.c
+C_SOURCES = startup_samd21.c hal.c runtime.c main.c clock.c
 MLIR_SOURCES = uiua.mlir
 OBJECTS = $(C_SOURCES:.c=.o) $(MLIR_SOURCES:.mlir=.o)
 
