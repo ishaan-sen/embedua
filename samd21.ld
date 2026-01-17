@@ -31,7 +31,12 @@ SECTIONS
     *(COMMON)
     _ebss = .;
   } > RAM
-  
+    /* ARM exception index table symbols */
+  .ARM.exidx : {
+      __exidx_start = .;
+      *(.ARM.exidx* .gnu.linkonce.armexidx.*)
+      __exidx_end = .;
+  } > FLASH
   /DISCARD/ :
   {
     *(.ARM.exidx*)

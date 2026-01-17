@@ -15,51 +15,60 @@
 // #endif
 
 typedef struct {
-  int rank;
+  int64_t rank;
   void *descriptor;
 } FfiUnrankedMemRef;
 
 typedef struct {
   int8_t *allocated;
   int8_t *aligned;
-  size_t offset;
+  int64_t offset;
 } Rank0MemRef;
 
 // #ifndef __APPLE__
-void delay(volatile uint32_t count) {
-  while (count--) {
+void _idle_cycle(volatile int64_t n_cycles) {
+  while (n_cycles--) {
     __asm__("nop");
   }
 }
+void _delay(volatile int64_t count) {
+  volatile int64_t n_cycles = ((int64_t)50000 * count);
+  _idle_cycle(n_cycles);
+}
+
+void delay_seconds(double s) { _idle_cycle((int64_t)(s * 50000.0)); }
 // #endif
 
-int8_t get_int_from_unranked_memref(FfiUnrankedMemRef input) {
+int8_t get_int8_from_unranked_memref(FfiUnrankedMemRef input) {
   Rank0MemRef *memref = (Rank0MemRef *)(input.descriptor);
   return *(memref->aligned + memref->offset);
 }
 
-void set_led(FfiUnrankedMemRef input) {
-  int8_t state = get_int_from_unranked_memref(input);
-  // #ifdef __APPLE__
-  //   printf("PRId8: %" PRId8 "\n", state);
-  //   printf("d: %d\n", state);
-  // #endif
-  // #ifndef __APPLE__
-  //   PORT_DIRSET = (1 << LED_PIN);
+int64_t get_int64_from_unranked_memref(FfiUnrankedMemRef input) {
+  Rank0MemRef *memref = (Rank0MemRef *)(input.descriptor);
+  return *(int64_t *)(memref->aligned + memref->offset);
+}
 
-  //   if (state) {
-  //     PORT_OUTSET = (1 << LED_PIN); // LED ON
-  //   } else {
-  //     PORT_OUTCLR = (1 << LED_PIN); // LED OFF
-  //   }
-  //   delay(10000);
-  // #endif
+double get_double_from_unranked_memref(FfiUnrankedMemRef input) {
+  Rank0MemRef *memref = (Rank0MemRef *)(input.descriptor);
+  return *(double *)(memref->aligned + memref->offset);
+}
+
+void delay(FfiUnrankedMemRef t) {
+  double time = get_double_from_unranked_memref(t);
+  delay_seconds(time);
+}
+
+void _set_led(int8_t state) {
   PORT_DIRSET = (1 << LED_PIN);
-  for (int i = 0; i < state; i++) {
+
+  if (state % 2) {
     PORT_OUTSET = (1 << LED_PIN); // LED ON
-    delay(10000);
+  } else {
     PORT_OUTCLR = (1 << LED_PIN); // LED OFF
-    delay(10000);
   }
-  delay(50000);
+}
+void set_led(FfiUnrankedMemRef input) {
+  int8_t state = get_int8_from_unranked_memref(input);
+  _set_led(state);
 }

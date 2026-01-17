@@ -2,12 +2,15 @@ CC = clang
 ARCH_FLAGS = -mcpu=cortex-m0plus -mthumb
 CFLAGS = --target=arm-none-eabi $(ARCH_FLAGS) -Wall -ffreestanding -nostdlib \
          -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables
-# LDFLAGS = -T samd21.ld -nostdlib -fuse-ld=lld
+
 LDFLAGS = -T samd21.ld -nostdlib -Wl,--section-start=.text=0x00002000 -fuse-ld=lld
-C_SOURCES = startup_samd21.c set_led.c
+
+# Get libgcc path from arm-none-eabi-gcc
+LIBGCC_PATH = $(shell arm-none-eabi-gcc -mcpu=cortex-m0plus -mthumb -print-libgcc-file-name)
+
+C_SOURCES = startup_samd21.c set_led.c runtime.c
 MLIR_SOURCES = main.mlir
 OBJECTS = $(C_SOURCES:.c=.o) $(MLIR_SOURCES:.mlir=.o)
-
 
 all: blink.bin
 
@@ -22,7 +25,7 @@ all: blink.bin
 	rm -f $@.tmp
 
 blink.elf: $(OBJECTS)
-	$(CC) --target=arm-none-eabi $(ARCH_FLAGS) $(LDFLAGS) $(OBJECTS) -o $@
+	$(CC) --target=arm-none-eabi $(ARCH_FLAGS) $(LDFLAGS) $(OBJECTS) $(LIBGCC_PATH) -o $@
 
 blink.bin: blink.elf
 	arm-none-eabi-objcopy -O binary $< $@
