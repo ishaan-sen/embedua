@@ -1,4 +1,5 @@
 #include "feather_m0.h"
+#include <samd21g18a.h>
 #include <stddef.h>
 #include <stdint.h>
 
