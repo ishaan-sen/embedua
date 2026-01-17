@@ -33,13 +33,22 @@ void Reset_Handler(void) {
   servo_init();
 
   while (1) {
-    // main();
-    _set_led(2);
-    servo_set(1000); // 0 degrees
-    delay(1.0f);
-
-    _set_led(3);
-    servo_set(2000); // 180 degrees
-    delay(1.0f);
+    servo_init();
+    servo_set(1500);
+    delay(1.0);
+    servo_set(1750);
+    delay(1.0);
+    servo_set(2000);
+    delay(1.0);
+    servo_set(1750);
+    delay(1.0);
+    servo_set(1500);
+    delay(1.0);
+    servo_set(1250);
+    delay(1.0);
+    servo_set(1000);
+    delay(1.0);
+    servo_set(1250);
+    delay(1.0);
   }
 }
